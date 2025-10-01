@@ -1,0 +1,24 @@
+resources:
+  spark_pipes_io_manager:
+    config: 
+      poll_interval: 5
+      max_wait_time: 300
+
+
+  spark_yaml_submission:
+    config:
+      # Path to the SparkApplication YAML file
+      yaml_path: "dagster_project/spark_applications/spark-prometheus.yaml"
+      # Optional: override namespace in YAML (leave empty to use the namespace from YAML)
+      namespace: ""
+      # Spark driver configuration
+      driver_cores: 1
+      driver_memory: "1g"
+      # Spark executor configuration
+      executor_cores: 1
+      executor_memory: "1g"
+      executor_instances: 2
+      # Control whether the asset waits for completion
+      wait_for_completion: true
+      timeout_seconds: 3600
+      poll_interval_seconds: 10

@@ -1,0 +1,100 @@
+######### namespace #############
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dagster  
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: spark-operator
+---
+###### secrets for loki #########
+apiVersion: v1
+kind: Secret
+metadata:
+  name: loki-basic-auth
+  namespace: monitoring
+type: Opaque
+stringData:
+  username: loki
+  password: loki
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: canary-basic-auth
+  namespace: monitoring
+type: Opaque
+stringData:
+  username: loki
+  password: loki
+---
+##### podDisrupt for k8 resource manager to kill spark pods once completed 
+# apiVersion: policy/v1
+# kind: PodDisruptionBudget
+# metadata:
+#   name: kube-dns-pdb
+#   namespace: kube-system
+# spec:
+#   minAvailable: 0
+#   selector:
+#     matchLabels:
+#       k8s-app: kube-dns
+---
+# apiVersion: policy/v1
+# kind: PodDisruptionBudget
+# metadata:
+#   name: kube-proxy-pdb
+#   namespace: kube-system
+# spec:
+#   minAvailable: 0
+#   selector:
+#     matchLabels:
+#       k8s-app: kube-proxy
+---
+##### service account for loki #############
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: loki-gcp-ksa
+  namespace: monitoring
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::614857483369:role/loki-gcp-ksa-irsa-20250921084516830300000001
+
+---
+######### storage class ######
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: gp3
+  annotations:
+    storageclass.kubernetes.io/is-default-class: "true"
+provisioner: ebs.csi.aws.com
+parameters:
+  type: gp3
+  fsType: ext4
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spark-operator-spark
+  namespace: default
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::614857483369:role/loki-gcp-ksa-irsa-20250921084516830300000001
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: spark-history-server-sa
+  namespace: monitoring
+  annotations:
+    eks.amazonaws.com/role-arn: arn:aws:iam::614857483369:role/loki-gcp-ksa-irsa-20250921084516830300000001

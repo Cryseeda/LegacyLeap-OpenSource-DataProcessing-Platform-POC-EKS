@@ -1,0 +1,54 @@
+apiVersion: "sparkoperator.k8s.io/v1beta2"
+kind: SparkApplication
+metadata:
+  name: spark-flight-data-processing-java-one
+  namespace: default
+spec:
+  type: Java
+  mode: cluster
+  image: "gowthamchandrasekar3319/spark-jmx:3.4.15"
+  imagePullPolicy: Always
+  mainClass: "com.spark.flightdata.FlightDataProcessing"
+  mainApplicationFile: "local:///opt/spark/jars/flight-data-processing-1.0.0.jar"
+  sparkVersion: "3.4.1"
+  timeToLiveSeconds: 60
+  sparkConf:
+    "spark.dynamicAllocation.enabled": "true"
+    "spark.dynamicAllocation.shuffleTracking.enabled": "true"
+    "spark.dynamicAllocation.initialExecutors": "1"
+    "spark.dynamicAllocation.minExecutors": "1"
+    "spark.dynamicAllocation.maxExecutors": "5"
+    # AWS Configuration
+    "spark.hadoop.fs.s3a.impl": "org.apache.hadoop.fs.s3a.S3AFileSystem"
+    "spark.hadoop.fs.s3a.aws.credentials.provider": "com.amazonaws.auth.WebIdentityTokenCredentialsProvider"
+    "spark.hadoop.fs.s3a.fast.upload": "true"
+    "spark.hadoop.fs.s3a.path.style.access": "true"
+    "spark.hadoop.fs.s3a.endpoint": "s3.amazonaws.com"
+    # event logs
+    "spark.eventLog.enabled": "true"
+    "spark.eventLog.dir": "s3a://legacyleap-data-platform/spark-events/"
+    
+  driver:
+    # nodeSelector:
+    #   cloud.google.com/gke-nodepool: airflow-poc-node-pool
+    cores: 1
+    coreLimit: "1000m"
+    memory: "1g"
+    labels:
+      version: 3.4.1
+    serviceAccount: spark-operator-spark
+  executor:
+    # nodeSelector:
+    #   cloud.google.com/gke-nodepool: airflow-poc-node-pool
+    cores: 1
+    coreLimit: "1000m"
+    instances: 1
+    memory: "1g"
+    labels:
+      version: 3.4.1
+  monitoring:
+    exposeDriverMetrics: true
+    exposeExecutorMetrics: true
+    prometheus:
+      jmxExporterJar: "/opt/spark/jars/jmx_prometheus_javaagent-1.1.0.jar"
+      port: 8090

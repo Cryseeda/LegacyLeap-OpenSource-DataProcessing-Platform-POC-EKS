@@ -1,0 +1,14 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: spark-pods
+  namespace: default
+  labels:
+    release: prometheus
+spec:
+  selector:
+    matchExpressions:
+      - key: spark-role
+        operator: Exists
+  podMetricsEndpoints:
+    - port: jmx-exporter

@@ -1,0 +1,41 @@
+# minimal POC: no persistence, reduced resources, skip control-plane targets (GKE-managed)
+# grafana:
+#   service:
+#     type: ClusterIP
+#   persistence:
+#     enabled: false
+
+# prometheus:
+#   prometheusSpec:
+#     retention: 12h
+#     resources:
+#       requests:
+#         cpu: 100m
+#         memory: 512Mi
+#       limits:
+#         cpu: 500m
+#         memory: 1Gi
+#     storageSpec: null
+
+# kubeControllerManager:
+#   enabled: false
+# kubeScheduler:
+#   enabled: false
+# kubeEtcd:
+#   enabled: false
+# kubeProxy:
+#   enabled: false
+# kube-state-metrics:
+#   metricAllowlist:
+#     - kube_node_labels
+#   metricLabelsAllowlist:
+#     - nodes=[*]
+serviceMonitorSelectorNilUsesHelmValues: false
+podMonitorSelectorNilUsesHelmValues: false
+# grafana:
+#   additionalDataSources:
+#     - name: Loki
+#       type: loki
+#       url: http://loki.monitoring.svc.cluster.local:3100
+#       access: proxy
+#       isDefault: false

@@ -1,0 +1,47 @@
+apiVersion: "sparkoperator.k8s.io/v1beta2"
+kind: SparkApplication
+metadata:
+  name: spark-flight-data-processing
+  namespace: default
+spec:
+  type: Python
+  mode: cluster
+  image: "gowthamchandrasekar3319/spark-jmx:3.4.6"
+  imagePullPolicy: Always
+  mainApplicationFile: "local:///opt/spark/examples/src/main/python/flight_data_processing.py"
+  sparkVersion: "3.4.1"
+  timeToLiveSeconds: 60
+  sparkConf:
+    "spark.dynamicAllocation.enabled": "true"
+    "spark.dynamicAllocation.shuffleTracking.enabled": "true"
+    "spark.dynamicAllocation.initialExecutors": "1"
+    "spark.dynamicAllocation.minExecutors": "1"
+    "spark.dynamicAllocation.maxExecutors": "5"
+    # GCS Configuration
+    "spark.hadoop.fs.gs.impl": "com.google.cloud.hadoop.fs.gcs.GoogleHadoopFileSystem"
+    "spark.hadoop.fs.gs.auth.service.account.enable": "true"
+    "spark.hadoop.fs.gs.project.id": "quick-sonar-466716-a2"
+  driver:
+    nodeSelector:
+      cloud.google.com/gke-nodepool: airflow-poc-node-pool
+    cores: 1
+    coreLimit: "1000m"
+    memory: "1g"
+    labels:
+      version: 3.4.1
+    serviceAccount: spark-operator-spark
+  executor:
+    nodeSelector:
+      cloud.google.com/gke-nodepool: airflow-poc-node-pool
+    cores: 1
+    coreLimit: "1000m"
+    instances: 1
+    memory: "1g"
+    labels:
+      version: 3.4.1
+  monitoring:
+    exposeDriverMetrics: true
+    exposeExecutorMetrics: true
+    prometheus:
+      jmxExporterJar: "/opt/spark/jars/jmx_prometheus_javaagent-1.1.0.jar"
+      port: 8090

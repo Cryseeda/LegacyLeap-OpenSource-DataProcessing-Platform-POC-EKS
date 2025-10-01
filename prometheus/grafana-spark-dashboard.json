@@ -1,0 +1,238 @@
+{
+    "__inputs": [
+      {
+        "name": "DS_PROMETHEUS",
+        "label": "Prometheus",
+        "description": "",
+        "type": "datasource",
+        "pluginId": "prometheus",
+        "pluginName": "Prometheus"
+      }
+    ],
+    "title": "Spark on Kubernetes - Simple Metrics",
+    "uid": "spark-simple-overview",
+    "timezone": "browser",
+    "schemaVersion": 38,
+    "version": 1,
+    "time": { "from": "now-6h", "to": "now" },
+    "templating": {
+      "list": [
+        {
+          "name": "datasource",
+          "type": "datasource",
+          "label": "Datasource",
+          "query": "prometheus",
+          "current": {},
+          "hide": 2,
+          "refresh": 1,
+          "options": [],
+          "definition": "",
+          "regex": "",
+          "datasource": null
+        },
+        {
+          "name": "namespace",
+          "type": "query",
+          "label": "Namespace",
+          "datasource": "${DS_PROMETHEUS}",
+          "refresh": 2,
+          "hide": 0,
+          "includeAll": true,
+          "multi": false,
+          "query": "label_values(spark_executor_jvm_heap_used_type_gauges, namespace)",
+          "regex": "",
+          "sort": 1,
+          "current": {}
+        },
+        {
+          "name": "app_id",
+          "type": "query",
+          "label": "App ID",
+          "datasource": "${DS_PROMETHEUS}",
+          "refresh": 2,
+          "hide": 0,
+          "includeAll": true,
+          "multi": false,
+          "query": "label_values(spark_executor_jvm_heap_used_type_gauges, app_id)",
+          "regex": "",
+          "sort": 1,
+          "current": {}
+        }
+      ]
+    },
+    "panels": [
+      {
+        "type": "stat",
+        "title": "Executors (count)",
+        "gridPos": { "x": 0, "y": 0, "w": 8, "h": 4 },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "count(count by (executor_id) (spark_executor_jvm_heap_used_type_gauges{namespace=~\"$namespace\", app_id=~\"$app_id\"}))",
+            "legendFormat": "",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ],
+        "options": {
+          "reduceOptions": { "calcs": ["lastNotNull"], "values": false }
+        }
+      },
+      {
+        "type": "stat",
+        "title": "Driver events/s",
+        "gridPos": { "x": 8, "y": 0, "w": 8, "h": 4 },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "sum(rate(spark_driver_livelistenerbus_numeventsposted_type_counters_count_total{namespace=~\"$namespace\", app_id=~\"$app_id\"}[5m]))",
+            "legendFormat": "",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ],
+        "options": {
+          "reduceOptions": { "calcs": ["lastNotNull"], "values": false }
+        }
+      },
+      {
+        "type": "gauge",
+        "title": "Heap usage % (sum across executors)",
+        "gridPos": { "x": 16, "y": 0, "w": 8, "h": 4 },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "100 * avg(spark_executor_jvm_heap_usage_type_gauges{namespace=~\"$namespace\", app_id=~\"$app_id\"})",
+            "legendFormat": "",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ],
+        "options": {
+          "reduceOptions": { "calcs": ["lastNotNull"], "values": false },
+          "showThresholdLabels": false,
+          "showThresholdMarkers": true
+        },
+        "fieldConfig": {
+          "defaults": {
+            "unit": "percent",
+            "min": 0,
+            "max": 100,
+            "thresholds": {
+              "mode": "absolute",
+              "steps": [
+                { "color": "green", "value": null },
+                { "color": "yellow", "value": 70 },
+                { "color": "red", "value": 90 }
+              ]
+            }
+          },
+          "overrides": []
+        }
+      },
+      {
+        "type": "timeseries",
+        "title": "Heap usage % by executor",
+        "gridPos": { "x": 0, "y": 4, "w": 24, "h": 8 },
+        "options": {
+          "legend": { "displayMode": "table", "placement": "bottom" }
+        },
+        "fieldConfig": {
+          "defaults": { "unit": "percent", "min": 0, "max": 100 },
+          "overrides": []
+        },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "100 * spark_executor_jvm_heap_usage_type_gauges{namespace=~\"$namespace\", app_id=~\"$app_id\"}",
+            "legendFormat": "executor {{executor_id}}",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "GC time/s by executor",
+        "gridPos": { "x": 0, "y": 12, "w": 12, "h": 7 },
+        "options": {
+          "legend": { "displayMode": "table", "placement": "bottom" }
+        },
+        "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(spark_executor_jvmgctime_type_counters_count_total{namespace=~\"$namespace\", app_id=~\"$app_id\"}[5m])",
+            "legendFormat": "executor {{executor_id}}",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "CPU time/s by executor",
+        "gridPos": { "x": 12, "y": 12, "w": 12, "h": 7 },
+        "options": {
+          "legend": { "displayMode": "table", "placement": "bottom" }
+        },
+        "fieldConfig": { "defaults": { "unit": "s" }, "overrides": [] },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "rate(spark_executor_cputime_type_counters_count_total{namespace=~\"$namespace\", app_id=~\"$app_id\"}[5m])",
+            "legendFormat": "executor {{executor_id}}",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "Shuffle read bytes/s (sum)",
+        "gridPos": { "x": 0, "y": 19, "w": 12, "h": 7 },
+        "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+        "fieldConfig": { "defaults": { "unit": "Bps" }, "overrides": [] },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "sum(rate(spark_executor_shuffletotalbytesread_type_counters_count_total{namespace=~\"$namespace\", app_id=~\"$app_id\"}[5m]))",
+            "legendFormat": "total read",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "Shuffle write bytes/s (sum)",
+        "gridPos": { "x": 12, "y": 19, "w": 12, "h": 7 },
+        "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+        "fieldConfig": { "defaults": { "unit": "Bps" }, "overrides": [] },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "sum(rate(spark_executor_shufflebyteswritten_type_counters_count_total{namespace=~\"$namespace\", app_id=~\"$app_id\"}[5m]))",
+            "legendFormat": "total write",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ]
+      },
+      {
+        "type": "timeseries",
+        "title": "Records read/write per second (sum)",
+        "gridPos": { "x": 0, "y": 26, "w": 24, "h": 7 },
+        "options": {
+          "legend": { "displayMode": "table", "placement": "bottom" }
+        },
+        "fieldConfig": { "defaults": { "unit": "ops" }, "overrides": [] },
+        "targets": [
+          {
+            "refId": "A",
+            "expr": "sum(rate(spark_executor_recordsread_type_counters_count_total{namespace=~\"$namespace\", app_id=~\"$app_id\"}[5m]))",
+            "legendFormat": "records read/s",
+            "datasource": "${DS_PROMETHEUS}"
+          },
+          {
+            "refId": "B",
+            "expr": "sum(rate(spark_executor_recordswritten_type_counters_count_total{namespace=~\"$namespace\", app_id=~\"$app_id\"}[5m]))",
+            "legendFormat": "records written/s",
+            "datasource": "${DS_PROMETHEUS}"
+          }
+        ]
+      }
+    ]
+  }

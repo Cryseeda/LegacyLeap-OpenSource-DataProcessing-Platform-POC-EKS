@@ -1,0 +1,31 @@
+image:
+  repository: docker.io/gowthamchandrasekar3319/spark-history-server
+  pullPolicy: Always
+  # Overrides the image tag whose default is the chart appVersion.
+  tag: 1.0.1
+
+serviceAccount:
+  create: false
+  name: spark-history-server-sa
+
+logStore:
+  # Enter the type of log store to use. Supported values are "s3", "abfs", and "local".
+  # Remember
+  type: "s3"  # or "abfs" or "local" depending on which storage you're targeting
+
+  s3:
+    # Ensure IRSA roles has permissions to read the files for the given S3 bucket
+    bucket: "legacyleap-data-platform"  # This is just a placeholder for publishing
+    eventLogsPath: "spark-events/"  # This is just a placeholder for publishing
+    irsaRoleArn: "arn:aws:iam::614857483369:role/loki-gcp-ksa-irsa-20250921084516830300000001"  # This is just a placeholder for publishing
+    
+# Add this block (or merge into how your chart expects env/extraConf)
+# sparkConf: |-
+#   spark.jars.packages: "io.dataflint:spark_2.12:0.5.1"
+#   spark.plugins: "io.dataflint.spark.SparkDataflintPlugin"    
+#   # Ensure HS pod can read S3 (IRSA used for creds)
+#   spark.hadoop.fs.s3a.impl: "org.apache.hadoop.fs.s3a.S3AFileSystem"
+#   spark.hadoop.fs.s3a.aws.credentials.provider: "com.amazonaws.auth.WebIdentityTokenCredentialsProvider"
+#   spark.hadoop.fs.s3a.fast.upload: "true"
+#   spark.hadoop.fs.s3a.path.style.access: "true"
+#   spark.hadoop.fs.s3a.endpoint: "s3.amazonaws.com"

@@ -1,0 +1,25 @@
+.idea/
+.terraform/
+*terraform.lock.*
+*terraform.tfstate
+*tfplan*
+*.backup
+
+# .tfstate files
+*.tfstate
+*.tfstate.*
+
+# parquet
+*.parquet.*
+*.parquet
+*.crc*
+
+# jar
+*.jar
+
+# debug
+*debug*
+*logs*
+
+# folder
+/spark_image/flight_data_processing_java/target
