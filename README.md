@@ -2,6 +2,8 @@
 
 A lightweight, modular platform to orchestrate and run Apache Spark workloads on Kubernetes with Dagster, packaged and deployed via Terraform and Helm.
 
+![alt text](https://github.com/Cryseeda/LegacyLeap-OpenSource-DataProcessing-Platform-POC-EKS/blob/main/architecture%26flow.png?raw=true)
+
 ### Repo layout
 - `aws_terraform/`: Terraform for AWS infrastructure (EKS, networking, IAM, etc.)
 - `dagster/`: Dagster code and Dockerfile for orchestration
